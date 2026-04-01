@@ -1,0 +1,275 @@
+-- DARK PREMIUM | SAB GUI
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+local existing = LocalPlayer.PlayerGui:FindFirstChild("DarkPremiumGUI")
+if existing then existing:Destroy() end
+
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DarkPremiumGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.DisplayOrder = 999
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = LocalPlayer.PlayerGui
+
+local Window = Instance.new("Frame")
+Window.Size = UDim2.new(0, 220, 0, 215)
+Window.Position = UDim2.new(0.5, -110, 0.35, 0)
+Window.BackgroundColor3 = Color3.fromRGB(11, 13, 23)
+Window.BorderSizePixel = 0
+Window.ZIndex = 1
+Window.Active = true
+Window.Parent = ScreenGui
+Instance.new("UICorner", Window).CornerRadius = UDim.new(0, 6)
+local WS = Instance.new("UIStroke", Window)
+WS.Color = Color3.fromRGB(124, 58, 237)
+WS.Thickness = 1
+WS.Transparency = 0.4
+
+-- Accent
+local AL = Instance.new("Frame", Window)
+AL.Size = UDim2.new(1, 0, 0, 2)
+AL.Position = UDim2.new(0, 0, 0, 0)
+AL.BorderSizePixel = 0
+AL.ZIndex = 2
+local ALG = Instance.new("UIGradient", AL)
+ALG.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(30,10,80)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(168,85,247)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(30,10,80)),
+})
+
+-- Title bar
+local TBar = Instance.new("Frame", Window)
+TBar.Size = UDim2.new(1, 0, 0, 32)
+TBar.Position = UDim2.new(0, 0, 0, 0)
+TBar.BackgroundColor3 = Color3.fromRGB(8, 10, 18)
+TBar.BorderSizePixel = 0
+TBar.ZIndex = 2
+TBar.Active = true
+Instance.new("UICorner", TBar).CornerRadius = UDim.new(0, 6)
+
+local TLbl = Instance.new("TextLabel", TBar)
+TLbl.Size = UDim2.new(1, -70, 1, 0)
+TLbl.Position = UDim2.new(0, 10, 0, 0)
+TLbl.BackgroundTransparency = 1
+TLbl.Text = "Steal a Brainrot"
+TLbl.TextColor3 = Color3.fromRGB(168, 85, 247)
+TLbl.TextSize = 12
+TLbl.Font = Enum.Font.GothamBold
+TLbl.TextXAlignment = Enum.TextXAlignment.Left
+TLbl.ZIndex = 3
+
+local MinBtn = Instance.new("TextButton", TBar)
+MinBtn.Size = UDim2.new(0, 22, 0, 20)
+MinBtn.Position = UDim2.new(1, -50, 0.5, -10)
+MinBtn.BackgroundColor3 = Color3.fromRGB(20, 25, 45)
+MinBtn.BorderSizePixel = 0
+MinBtn.Text = "─"
+MinBtn.TextColor3 = Color3.fromRGB(140, 150, 190)
+MinBtn.TextSize = 11
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.ZIndex = 4
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 4)
+
+local CloseBtn = Instance.new("TextButton", TBar)
+CloseBtn.Size = UDim2.new(0, 22, 0, 20)
+CloseBtn.Position = UDim2.new(1, -26, 0.5, -10)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(160, 30, 30)
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 10
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.ZIndex = 4
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 4)
+
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+local minimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    Window.Size = minimized and UDim2.new(0, 220, 0, 32) or UDim2.new(0, 220, 0, 215)
+    MinBtn.Text = minimized and "□" or "─"
+end)
+
+local dragging, dragStart, startPos
+TBar.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        dragging = true; dragStart = i.Position; startPos = Window.Position
+    end
+end)
+TBar.InputChanged:Connect(function(i)
+    if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+        local d = i.Position - dragStart
+        Window.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset+d.X, startPos.Y.Scale, startPos.Y.Offset+d.Y)
+    end
+end)
+TBar.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = false end
+end)
+
+-- ══════════════════════════════════════
+--  HELPERS
+-- ══════════════════════════════════════
+
+local function makeButton(label, icon, y)
+    local bg = Instance.new("TextButton", Window)
+    bg.Size = UDim2.new(1, -20, 0, 36)
+    bg.Position = UDim2.new(0, 10, 0, y)
+    bg.BackgroundColor3 = Color3.fromRGB(16, 19, 36)
+    bg.BorderSizePixel = 0
+    bg.Text = ""
+    bg.ZIndex = 2
+    bg.AutoButtonColor = false
+    Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 5)
+
+    local stroke = Instance.new("UIStroke", bg)
+    stroke.Color = Color3.fromRGB(100, 50, 200)
+    stroke.Thickness = 1
+    stroke.Transparency = 0.5
+
+    local gbar = Instance.new("Frame", bg)
+    gbar.Size = UDim2.new(0, 3, 1, -8)
+    gbar.Position = UDim2.new(0, 0, 0, 4)
+    gbar.BackgroundColor3 = Color3.fromRGB(124, 58, 237)
+    gbar.BorderSizePixel = 0
+    gbar.ZIndex = 3
+    Instance.new("UICorner", gbar).CornerRadius = UDim.new(0, 2)
+
+    local iconL = Instance.new("TextLabel", bg)
+    iconL.Size = UDim2.new(0, 26, 1, 0)
+    iconL.Position = UDim2.new(0, 10, 0, 0)
+    iconL.BackgroundTransparency = 1
+    iconL.Text = icon
+    iconL.TextSize = 15
+    iconL.Font = Enum.Font.GothamBold
+    iconL.ZIndex = 3
+
+    local lbl = Instance.new("TextLabel", bg)
+    lbl.Size = UDim2.new(1, -80, 1, 0)
+    lbl.Position = UDim2.new(0, 38, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = label
+    lbl.TextColor3 = Color3.fromRGB(210, 220, 245)
+    lbl.TextSize = 11
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.ZIndex = 3
+
+    local tag = Instance.new("TextLabel", bg)
+    tag.Size = UDim2.new(0, 55, 1, 0)
+    tag.Position = UDim2.new(1, -58, 0, 0)
+    tag.BackgroundTransparency = 1
+    tag.Text = "EXECUTE"
+    tag.TextColor3 = Color3.fromRGB(100, 60, 200)
+    tag.TextSize = 8
+    tag.Font = Enum.Font.GothamBold
+    tag.TextXAlignment = Enum.TextXAlignment.Right
+    tag.ZIndex = 3
+
+    bg.MouseButton1Click:Connect(function()
+        tag.Text = "DONE ✓"
+        tag.TextColor3 = Color3.fromRGB(34, 197, 94)
+        bg.BackgroundColor3 = Color3.fromRGB(50,20,110)
+        wait(0.3)
+        bg.BackgroundColor3 = Color3.fromRGB(16,19,36)
+        wait(0.8)
+        tag.Text = "EXECUTE"
+        tag.TextColor3 = Color3.fromRGB(100, 60, 200)
+    end)
+
+    bg.MouseEnter:Connect(function()
+        bg.BackgroundColor3 = Color3.fromRGB(22,18,48)
+        stroke.Transparency = 0.1
+    end)
+    bg.MouseLeave:Connect(function()
+        bg.BackgroundColor3 = Color3.fromRGB(16,19,36)
+        stroke.Transparency = 0.5
+    end)
+end
+
+local function makeToggle(label, y)
+    local bg = Instance.new("Frame", Window)
+    bg.Size = UDim2.new(1, -20, 0, 34)
+    bg.Position = UDim2.new(0, 10, 0, y)
+    bg.BackgroundColor3 = Color3.fromRGB(14, 17, 30)
+    bg.BorderSizePixel = 0
+    bg.ZIndex = 2
+    Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 5)
+
+    local stroke = Instance.new("UIStroke", bg)
+    stroke.Color = Color3.fromRGB(60, 35, 120)
+    stroke.Thickness = 1
+    stroke.Transparency = 0.5
+
+    local lb = Instance.new("Frame", bg)
+    lb.Size = UDim2.new(0, 3, 1, -8)
+    lb.Position = UDim2.new(0, 0, 0, 4)
+    lb.BackgroundColor3 = Color3.fromRGB(60, 35, 120)
+    lb.BorderSizePixel = 0
+    lb.ZIndex = 3
+    Instance.new("UICorner", lb).CornerRadius = UDim.new(0, 2)
+
+    local lbl = Instance.new("TextLabel", bg)
+    lbl.Size = UDim2.new(1, -52, 1, 0)
+    lbl.Position = UDim2.new(0, 12, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = label
+    lbl.TextColor3 = Color3.fromRGB(200, 210, 240)
+    lbl.TextSize = 11
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.ZIndex = 3
+
+    local tBG = Instance.new("Frame", bg)
+    tBG.Size = UDim2.new(0, 32, 0, 17)
+    tBG.Position = UDim2.new(1, -40, 0.5, -8)
+    tBG.BackgroundColor3 = Color3.fromRGB(22, 28, 48)
+    tBG.BorderSizePixel = 0
+    tBG.ZIndex = 3
+    Instance.new("UICorner", tBG).CornerRadius = UDim.new(0, 8)
+
+    local tT = Instance.new("Frame", tBG)
+    tT.Size = UDim2.new(0, 11, 0, 11)
+    tT.Position = UDim2.new(0, 3, 0.5, -5)
+    tT.BackgroundColor3 = Color3.fromRGB(60, 72, 105)
+    tT.BorderSizePixel = 0
+    tT.ZIndex = 4
+    Instance.new("UICorner", tT).CornerRadius = UDim.new(0, 6)
+
+    local on = false
+    local btn = Instance.new("TextButton", bg)
+    btn.Size = UDim2.new(1, 0, 1, 0)
+    btn.BackgroundTransparency = 1
+    btn.Text = ""
+    btn.ZIndex = 5
+    btn.MouseButton1Click:Connect(function()
+        on = not on
+        if on then
+            tBG.BackgroundColor3 = Color3.fromRGB(80,40,160)
+            tT.Position = UDim2.new(0,18,0.5,-5)
+            tT.BackgroundColor3 = Color3.fromRGB(168,85,247)
+            lb.BackgroundColor3 = Color3.fromRGB(168,85,247)
+            stroke.Transparency = 0
+        else
+            tBG.BackgroundColor3 = Color3.fromRGB(22,28,48)
+            tT.Position = UDim2.new(0,3,0.5,-5)
+            tT.BackgroundColor3 = Color3.fromRGB(60,72,105)
+            lb.BackgroundColor3 = Color3.fromRGB(60,35,120)
+            stroke.Transparency = 0.5
+        end
+    end)
+end
+
+-- ══════════════════════════════════════
+--  BUILD — y starts at 38 (after titlebar + gap)
+-- ══════════════════════════════════════
+
+makeButton("Instant Steal", "⚡", 38)
+makeButton("TP Forward",    "🕳️", 80)
+makeToggle("No Clip",       122)
+makeToggle("Fast Steal",      162)
